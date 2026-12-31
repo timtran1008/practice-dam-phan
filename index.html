@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Buổi 6 · Thực hành đàm phán</title>
+<style>
+  :root { --navy:#232838; --yellow:#FFE600; --red:#E2001A; --grey:#F2F2F2; --text:#1A1A1A; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--text); background:#fff; }
+  header { background:var(--navy); color:#fff; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; }
+  header .t { font-weight:bold; font-size:17px; } header .t span { color:var(--yellow); }
+  .logo { background:var(--yellow); color:var(--red); font-weight:bold; font-size:13px; padding:10px 8px 4px; }
+  main { max-width:640px; margin:0 auto; padding:22px 18px 100px; }
+  h1 { font-size:22px; margin:6px 0 18px; }
+  .step { font-size:13px; color:#666; text-transform:uppercase; letter-spacing:.5px; }
+  .choices { display:grid; gap:12px; }
+  button { font-family:inherit; color:var(--text); }
+  button.choice { text-align:left; border:2px solid var(--navy); background:#fff; border-radius:8px; padding:16px; font-size:17px; cursor:pointer; }
+  button.choice:active { background:var(--yellow); }
+  button.choice small { display:block; color:#555; font-size:14px; margin-top:4px; }
+  .card { border-top:6px solid var(--red); background:var(--grey); border-radius:4px; padding:16px 18px; margin-bottom:16px; }
+  .card ul { margin:0; padding-left:20px; } .card li { margin:9px 0; line-height:1.45; }
+  .badge { display:inline-block; background:var(--yellow); color:var(--navy); font-weight:bold; font-size:13px; padding:4px 10px; border-radius:12px; margin-bottom:10px; }
+  .goal { background:var(--navy); color:#fff; padding:14px 18px; border-radius:4px; line-height:1.45; margin-bottom:16px; } .goal b { color:var(--yellow); }
+  .note { font-size:14px; color:#555; line-height:1.45; }
+  h2 { font-size:15px; background:var(--navy); color:var(--yellow); padding:10px 12px; margin:22px 0 12px; }
+  label { display:block; font-weight:bold; font-size:15px; line-height:1.4; margin:14px 0 6px; }
+  textarea { width:100%; min-height:76px; font:16px Arial, sans-serif; padding:10px; border:1px solid #888; border-radius:6px; }
+  .open { width:100%; margin-top:6px; }
+  .home { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid #ddd; padding:10px 18px; text-align:center; }
+  .home button { background:var(--navy); color:#fff; border:0; border-radius:8px; padding:12px 28px; font-size:16px; cursor:pointer; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<header><div class="t">M2 · Buổi 6 · <span>Thực hành đàm phán</span></div><div class="logo">savills</div></header>
+<main id="app"></main>
+<div class="home hidden" id="homeBar"><button data-go="home">⟲ Về trang đầu</button></div>
+<script>
+const CARDS = [{"title": "Bạn là Minh, người bán xe", "items": ["Bạn chưa ra giá. Bạn vừa thấy một tin rao xe tương tự giá <b>25 triệu</b>.", "Một cửa hàng trả bạn <b>22 triệu</b>, nhưng họ lấy xe ngay hôm nay.", "Ngày 5/1 bạn chuyển ra Đà Nẵng và cần xe đi lại đến ngày đó. Nếu giao xe sớm hơn, bạn phải thuê xe khác, hết <b>1 triệu</b>.", "Bạn có một thùng sau và một mũ bảo hiểm còn tốt. Sau khi chuyển đi, bạn không cần dùng hai món này nữa."]}, {"title": "Bạn là Lan, người mua xe", "items": ["Bạn thích xe của Minh. Bạn từng thấy một tin rao xe tương tự giá <b>25 triệu</b>, nhưng xe đó đã bán.", "Bạn có thể mua một xe khác, tổng chi phí <b>27 triệu</b> gồm cả tiền sửa. Xe đó không có thùng sau và mũ bảo hiểm.", "Ngày 6/1 bạn bắt đầu công việc mới. Trước ngày đó bạn chưa cần xe.", "Bạn cần một thùng sau và một mũ bảo hiểm. Mua mới hai món này hết <b>1,5 triệu</b>.", "Bạn có thể trả đủ tiền ngay hôm nay."]}, {"title": "Bạn là An, người đặt tiệc cho 40 khách", "items": ["Bạn đã hỏi nhà hàng về ngày 15/1. Với team của bạn, ngày 13/1 cũng tiện như vậy.", "Bạn cần một phòng riêng và nước ngọt cho tất cả khách.", "Một nhà hàng khác báo giá <b>480.000 đồng/khách, đã gồm nước</b>, nhưng phòng chật. Với bạn, phòng rộng hơn đáng trả thêm 20.000 đồng/khách.", "Vì vậy, mức cao nhất bạn trả ở đây là <b>500.000 đồng/khách, đã gồm nước</b>. Mục tiêu của bạn là 450.000 đồng/khách.", "Bạn có thể đặt cọc 50% ngay hôm nay.", "Một team khác trong công ty đang tìm chỗ tổ chức tiệc vào tháng 3. Bạn có thể giới thiệu, nhưng không hứa chắc họ sẽ đặt."]}, {"title": "Bạn là Bình, quản lý nhà hàng", "items": ["Giá trong thực đơn là <b>600.000 đồng/khách</b>, chưa gồm nước.", "Ngày 15/1 nhà hàng đông khách. Một đoàn khác sẵn sàng trả 540.000 đồng/khách cho phần ăn, nên bạn không giảm dưới mức này.", "Ngày 13/1 còn trống. Tối đó bạn có thể giảm phần ăn xuống thấp nhất <b>420.000 đồng/khách</b>.", "Phòng riêng đẹp còn trống cả hai ngày.", "Nước ngọt bán 50.000 đồng/khách, giá vốn 15.000 đồng/khách.", "Nhận tiền cọc ngay sẽ giúp dòng tiền của nhà hàng trong tháng này.", "Bạn muốn khách quay lại những lần sau."]}];
+const SHEET = [["1. Plan B của mình: nếu không đạt được thỏa thuận với người này, mình sẽ làm gì?", "2. Ba điều ngoài giá mà mình có thể cho hoặc muốn nhận", "Mục tiêu, con số mở đầu và lý do cho con số đó", "3. Ngoài giá, họ còn quan tâm điều gì? (dự đoán)", "4. “Nếu anh chị…, thì em…”"], ["3. Hỏi lại: họ thật sự quan tâm điều gì?", "4. Đề nghị sau khi điều chỉnh", "5. Cả thỏa thuận có tốt hơn Plan B không?", "Ai làm gì, khi nào xong? Nếu chưa chốt được, vì sao dừng lại?", "Ai cần duyệt điều khoản mình đưa ra?"]];
+const ROUNDS = [
+  { name: "Tình huống 1: Mua bán xe máy", ids: [0, 1], hint: "Hai người trong cặp chọn hai vai khác nhau." },
+  { name: "Tình huống 2: Đặt tiệc tất niên", ids: [2, 3], hint: "Đổi vai: ai là Minh (người bán) ở Tình huống 1 thì chọn An (người đặt tiệc). Ai là Lan (người mua) thì chọn Bình (quản lý nhà hàng)." }
+];
+const SHEETS = ["Tình huống 2: Tiệc tất niên", "Cuộc đàm phán của tôi"];
+const app = document.getElementById("app"), homeBar = document.getElementById("homeBar");
+// Notes live only in this browser. Falls back to memory if storage is blocked.
+const mem = {};
+const load = k => { try { return localStorage.getItem(k) || mem[k] || ""; } catch (e) { return mem[k] || ""; } };
+const save = (k, v) => { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} };
+const btn = (go, title, small) => `<button class="choice" data-go="${go}">${title}${small ? `<small>${small}</small>` : ""}</button>`;
+
+function show(view) {
+  const [name, n] = view.split("-"), i = Number(n);
+  if (name === "round") {
+    const r = ROUNDS[i];
+    app.innerHTML = `<div class="step">${r.name}</div><h1>Anh chị đóng vai nào?</h1><p class="note">${r.hint}</p>
+      <div class="choices">${r.ids.map(k => btn("card-" + k, CARDS[k].title.replace("Bạn là ", ""))).join("")}</div>
+      <p class="note">Chỉ mở thẻ của mình. Không mở thẻ của người kia.</p>`;
+  } else if (name === "card") {
+    const c = CARDS[i];
+    app.innerHTML = `<span class="badge">THẺ RIÊNG · KHÔNG CHO NGƯỜI KIA XEM</span><h1>${c.title}</h1>
+      <div class="card"><ul>${c.items.map(x => `<li>${x}</li>`).join("")}</ul></div>
+      <div class="goal"><b>Mục tiêu:</b> đạt thỏa thuận tốt nhất có thể cho mình.</div>
+      <p class="note">Được từ chối trả lời. Không được nói dối. Không cho người kia xem thẻ.</p>
+      ${i > 1 ? `<div class="choices">${btn("sheet-0", "Điền phiếu chuẩn bị", "Tình huống 2")}</div>` : ""}`;
+  } else if (name === "sheet") {
+    app.innerHTML = `<div class="step">Phiếu chuẩn bị đàm phán</div><h1>${SHEETS[i]}</h1>
+      <p class="note">Nội dung anh chị điền chỉ lưu trên điện thoại này, không gửi cho Phòng Đào tạo.</p>
+      ${i ? `<label for="who">Cuộc đàm phán của tôi với:</label><textarea id="who" data-key="b6-1-who"></textarea>` : ""}
+      ${["Trước khi gặp: điền trước", "Khi đàm phán: kiểm tra và ghi kết quả"].map((h, c) => `<h2>${h}</h2>` +
+        SHEET[c].map((q, k) => `<label for="f${c}${k}">${q}</label><textarea id="f${c}${k}" data-key="b6-${i}-${c}-${k}"></textarea>`).join("")).join("")}
+      ${i ? "" : `<div class="choices" style="margin-top:20px">${btn("card-2", "Xem lại thẻ An")}${btn("card-3", "Xem lại thẻ Bình")}</div>`}`;
+    app.querySelectorAll("textarea").forEach(t => { t.value = load(t.dataset.key); });
+  } else {
+    app.innerHTML = `<div class="step">Module 2 · Buổi 6</div><h1>Anh chị mở phần nào?</h1><div class="choices">
+      ${ROUNDS.map((r, k) => btn("round-" + k, r.name, "Chọn vai và đọc thẻ riêng")).join("")}
+      ${SHEETS.map((s, k) => btn("sheet-" + k, "Phiếu chuẩn bị đàm phán", s)).join("")}</div>`;
+  }
+  homeBar.classList.toggle("hidden", !["round", "card", "sheet"].includes(name));
+  window.scrollTo(0, 0);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-go]");
+  if (b) location.hash = b.dataset.go;
+});
+document.addEventListener("input", e => { if (e.target.dataset.key) save(e.target.dataset.key, e.target.value); });
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
