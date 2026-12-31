@@ -20,8 +20,13 @@
   button.choice { text-align:left; border:2px solid var(--navy); background:#fff; border-radius:8px; padding:16px; font-size:17px; cursor:pointer; }
   button.choice:active { background:var(--yellow); }
   button.choice small { display:block; color:#555; font-size:14px; margin-top:4px; }
-  .card { border-top:6px solid var(--red); background:var(--grey); border-radius:4px; padding:16px 18px; margin-bottom:16px; }
+  .card { border-top:6px solid var(--red); background:var(--grey); border-radius:4px; padding:14px 18px 8px; margin-bottom:12px; }
   .card ul { margin:0; padding-left:20px; } .card li { margin:9px 0; line-height:1.45; }
+  .card h3 { margin:0; font-size:16px; color:var(--navy); }
+  .quiz { border:2px solid var(--navy); border-radius:8px; padding:16px; margin:18px 0; line-height:1.45; }
+  .quiz .choices { gap:8px; } .quiz button.choice { padding:12px 14px; }
+  button.choice.ok { background:#CDEFD8; border-color:#2E7D4F; } button.choice.no { background:#FBD9DC; border-color:var(--red); }
+  #result { font-weight:bold; margin-bottom:0; }
   .badge { display:inline-block; background:var(--yellow); color:var(--navy); font-weight:bold; font-size:13px; padding:4px 10px; border-radius:12px; margin-bottom:10px; }
   .goal { background:var(--navy); color:#fff; padding:14px 18px; border-radius:4px; line-height:1.45; margin-bottom:16px; } .goal b { color:var(--yellow); }
   .note { font-size:14px; color:#555; line-height:1.45; }
@@ -39,7 +44,7 @@
 <main id="app"></main>
 <div class="home hidden" id="homeBar"><button data-go="home">⟲ Về trang đầu</button></div>
 <script>
-const CARDS = [{"title": "Bạn là Minh, người bán xe", "items": ["Bạn chưa ra giá. Bạn vừa thấy một tin rao xe tương tự giá <b>25 triệu</b>.", "Một cửa hàng trả bạn <b>22 triệu</b>, nhưng họ lấy xe ngay hôm nay.", "Ngày 5/1 bạn chuyển ra Đà Nẵng và cần xe đi lại đến ngày đó. Nếu giao xe sớm hơn, bạn phải thuê xe khác, hết <b>1 triệu</b>.", "Bạn có một thùng sau và một mũ bảo hiểm còn tốt. Sau khi chuyển đi, bạn không cần dùng hai món này nữa."]}, {"title": "Bạn là Lan, người mua xe", "items": ["Bạn thích xe của Minh. Bạn từng thấy một tin rao xe tương tự giá <b>25 triệu</b>, nhưng xe đó đã bán.", "Bạn có thể mua một xe khác, tổng chi phí <b>27 triệu</b> gồm cả tiền sửa. Xe đó không có thùng sau và mũ bảo hiểm.", "Ngày 6/1 bạn bắt đầu công việc mới. Trước ngày đó bạn chưa cần xe.", "Bạn cần một thùng sau và một mũ bảo hiểm. Mua mới hai món này hết <b>1,5 triệu</b>.", "Bạn có thể trả đủ tiền ngay hôm nay."]}, {"title": "Bạn là An, người đặt tiệc cho 40 khách", "items": ["Bạn đã hỏi nhà hàng về ngày 15/1. Với team của bạn, ngày 13/1 cũng tiện như vậy.", "Bạn cần một phòng riêng và nước ngọt cho tất cả khách.", "Một nhà hàng khác báo giá <b>480.000 đồng/khách, đã gồm nước</b>, nhưng phòng chật. Với bạn, phòng rộng hơn đáng trả thêm 20.000 đồng/khách.", "Vì vậy, mức cao nhất bạn trả ở đây là <b>500.000 đồng/khách, đã gồm nước</b>. Mục tiêu của bạn là 450.000 đồng/khách.", "Bạn có thể đặt cọc 50% ngay hôm nay.", "Một team khác trong công ty đang tìm chỗ tổ chức tiệc vào tháng 3. Bạn có thể giới thiệu, nhưng không hứa chắc họ sẽ đặt."]}, {"title": "Bạn là Bình, quản lý nhà hàng", "items": ["Giá trong thực đơn là <b>600.000 đồng/khách</b>, chưa gồm nước.", "Ngày 15/1 nhà hàng đông khách. Một đoàn khác sẵn sàng trả 540.000 đồng/khách cho phần ăn, nên bạn không giảm dưới mức này.", "Ngày 13/1 còn trống. Tối đó bạn có thể giảm phần ăn xuống thấp nhất <b>420.000 đồng/khách</b>.", "Phòng riêng đẹp còn trống cả hai ngày.", "Nước ngọt bán 50.000 đồng/khách, giá vốn 15.000 đồng/khách.", "Nhận tiền cọc ngay sẽ giúp dòng tiền của nhà hàng trong tháng này.", "Bạn muốn khách quay lại những lần sau."]}];
+const CARDS = [{"title": "Bạn là Minh, người bán xe", "sections": [["Giá bạn rao", ["Bạn đã đăng tin bán xe với giá 25 triệu. Đây là giá bạn muốn. Chưa có ai đồng ý trả mức này."]], ["Nếu Lan không mua", ["Một cửa hàng trả bạn 22 triệu, nhưng họ lấy xe ngay hôm nay.", "Bạn phải thuê xe khác đến ngày 5/1, hết 1 triệu.", "Bạn còn lại <b>21 triệu</b>."]], ["Bạn cần", ["Có xe đi lại đến ngày 5/1, ngày bạn chuyển ra Đà Nẵng."]], ["Ngoài giá, bạn có", ["Một thùng sau và một mũ bảo hiểm còn tốt. Sau khi chuyển đi, bạn không cần dùng hai món này nữa."]]], "check": {"q": "Nếu Lan không mua, bạn còn lại bao nhiêu tiền?", "options": ["25 triệu", "22 triệu", "21 triệu"], "answer": 2, "see": "Nếu Lan không mua"}}, {"title": "Bạn là Lan, người mua xe", "sections": [["Giá Minh rao", ["Bạn thích xe của Minh. Minh đăng tin bán xe với giá 25 triệu."]], ["Nếu bạn không mua xe của Minh", ["Bạn có thể mua một xe khác, tổng chi phí 27 triệu gồm cả tiền sửa.", "Xe đó không có thùng sau và mũ bảo hiểm. Mua mới hai món này hết 1,5 triệu.", "Bạn tốn tổng cộng <b>28,5 triệu</b>."]], ["Bạn cần", ["Một thùng sau và một mũ bảo hiểm.", "Có xe vào ngày 6/1, ngày bạn bắt đầu công việc mới. Trước ngày đó bạn chưa cần xe."]], ["Ngoài giá, bạn có", ["Bạn có thể trả đủ tiền ngay hôm nay."]]], "check": {"q": "Nếu không mua xe của Minh, bạn tốn tổng cộng bao nhiêu để có xe, thùng sau và mũ bảo hiểm?", "options": ["25 triệu", "27 triệu", "28,5 triệu"], "answer": 2, "see": "Nếu bạn không mua xe của Minh"}}, {"title": "Bạn là An, người đặt tiệc cho 40 khách", "sections": [["Nếu bạn không đặt ở đây", ["Một nhà hàng khác báo giá 480.000 đồng/khách, đã gồm nước, nhưng phòng chật.", "Với bạn, phòng rộng hơn đáng trả thêm 20.000 đồng/khách."]], ["Mức giá của bạn ở đây (đã gồm nước)", ["Cao nhất: <b>500.000 đồng/khách</b>.", "Mục tiêu: 450.000 đồng/khách."]], ["Bạn cần", ["Một phòng riêng và nước ngọt cho tất cả khách.", "Bạn đã hỏi nhà hàng về ngày 15/1. Với team của bạn, ngày 13/1 cũng tiện như vậy."]], ["Ngoài giá, bạn có", ["Bạn có thể đặt cọc 50% ngay hôm nay.", "Một team khác trong công ty đang tìm chỗ tổ chức tiệc vào tháng 3. Bạn có thể giới thiệu, nhưng không hứa chắc họ sẽ đặt."]]], "check": {"q": "Mức cao nhất bạn trả ở đây, đã gồm nước, là bao nhiêu cho mỗi khách?", "options": ["450.000 đồng", "480.000 đồng", "500.000 đồng"], "answer": 2, "see": "Mức giá của bạn ở đây (đã gồm nước)"}}, {"title": "Bạn là Bình, quản lý nhà hàng", "sections": [["Giá trong thực đơn", ["600.000 đồng/khách, chưa gồm nước."]], ["Mức thấp nhất cho phần ăn (chưa gồm nước)", ["Ngày 15/1: <b>540.000 đồng/khách</b>. Nhà hàng đông, và một đoàn khác sẵn sàng trả mức này.", "Ngày 13/1: <b>420.000 đồng/khách</b>. Tối đó nhà hàng còn trống."]], ["Ngoài giá phần ăn, bạn có", ["Phòng riêng đẹp, còn trống cả hai ngày.", "Nước ngọt: giá bán 50.000 đồng/khách, giá vốn 15.000 đồng/khách."]], ["Bạn muốn", ["Nhận tiền cọc ngay, để giúp dòng tiền của nhà hàng trong tháng này.", "Khách quay lại những lần sau."]]], "check": {"q": "Khách muốn đặt ngày 13/1. Mức thấp nhất bạn nhận cho phần ăn là bao nhiêu cho mỗi khách?", "options": ["420.000 đồng", "540.000 đồng", "600.000 đồng"], "answer": 0, "see": "Mức thấp nhất cho phần ăn (chưa gồm nước)"}}];
 const SHEET = [["1. Plan B của mình: nếu không đạt được thỏa thuận với người này, mình sẽ làm gì?", "2. Ba điều ngoài giá mà mình có thể cho hoặc muốn nhận", "Mục tiêu, con số mở đầu và lý do cho con số đó", "3. Ngoài giá, họ còn quan tâm điều gì? (dự đoán)", "4. “Nếu anh chị…, thì em…”"], ["3. Hỏi lại: họ thật sự quan tâm điều gì?", "4. Đề nghị sau khi điều chỉnh", "5. Cả thỏa thuận có tốt hơn Plan B không?", "Ai làm gì, khi nào xong? Nếu chưa chốt được, vì sao dừng lại?", "Ai cần duyệt điều khoản mình đưa ra?"]];
 const ROUNDS = [
   { name: "Tình huống 1: Mua bán xe máy", ids: [0, 1], hint: "Hai người trong cặp chọn hai vai khác nhau." },
@@ -63,9 +68,12 @@ function show(view) {
   } else if (name === "card") {
     const c = CARDS[i];
     app.innerHTML = `<span class="badge">THẺ RIÊNG · KHÔNG CHO NGƯỜI KIA XEM</span><h1>${c.title}</h1>
-      <div class="card"><ul>${c.items.map(x => `<li>${x}</li>`).join("")}</ul></div>
+      ${c.sections.map(([h, xs]) => `<div class="card"><h3>${h}</h3><ul>${xs.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("")}
       <div class="goal"><b>Mục tiêu:</b> đạt thỏa thuận tốt nhất có thể cho mình.</div>
       <p class="note">Được từ chối trả lời. Không được nói dối. Không cho người kia xem thẻ.</p>
+      <div class="quiz"><b>Kiểm tra nhanh trước khi đàm phán</b><p>${c.check.q}</p>
+        <div class="choices">${c.check.options.map((o, k) => `<button class="choice" data-card="${i}" data-pick="${k}">${o}</button>`).join("")}</div>
+        <p id="result" role="status"></p></div>
       ${i > 1 ? `<div class="choices">${btn("sheet-0", "Điền phiếu chuẩn bị", "Tình huống 2")}</div>` : ""}`;
   } else if (name === "sheet") {
     app.innerHTML = `<div class="step">Phiếu chuẩn bị đàm phán</div><h1>${SHEETS[i]}</h1>
@@ -84,6 +92,14 @@ function show(view) {
   window.scrollTo(0, 0);
 }
 document.addEventListener("click", e => {
+  const q = e.target.closest("[data-pick]");
+  if (q) {
+    const c = CARDS[q.dataset.card].check, ok = Number(q.dataset.pick) === c.answer, r = document.getElementById("result");
+    app.querySelectorAll("[data-pick]").forEach(x => x.classList.remove("ok", "no"));
+    q.classList.add(ok ? "ok" : "no");
+    r.textContent = ok ? "Đúng. Anh chị sẵn sàng đàm phán." : `Chưa đúng. Anh chị đọc lại phần "${c.see}" rồi chọn lại.`;
+    return;
+  }
   const b = e.target.closest("[data-go]");
   if (b) location.hash = b.dataset.go;
 });
